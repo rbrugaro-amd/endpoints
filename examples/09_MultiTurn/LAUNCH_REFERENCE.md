@@ -262,6 +262,7 @@ uv run python examples/09_MultiTurn/scripts/extract_metrics.py \
 | `logs/kimi_coding_full` | coding v2 | TP=4, hermes parser, no reasoning-parser, max_new_tokens=16000 | 22,590 turns, 11 errors |
 | `logs/kimi_workflow_v3` | workflow v3 | TP=4, hermes parser, no reasoning-parser, max_new_tokens=16000 | 4,316 turns, 0 errors |
 | `logs/agentic_workflow_pre_pr314` | workflow pre-PR314 | TP=8 (prior setup) | Backup of run before PR #314 |
+| `logs/kimi_workflow_v3_bs128_cpuoffload` | workflow v3 | TP=8, kimi_k2 parser, max-model-len=262144, max-num-seqs=128, CPU offload (kv_offloading_backend=native, kv_offloading_size=600) | Concurrency=128; tests CPU KV-cache offloading via PR vllm#40549 |
 
 ### What was wrong in the prior runs
 
