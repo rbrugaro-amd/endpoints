@@ -10,7 +10,7 @@ export VLLM_ROCM_QUICK_REDUCE_QUANTIZATION=INT4
 export VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS=1
 export VLLM_ROCM_USE_AITER_TUNED_UNQUANTISED_GEMM=1
 export VLLM_ROCM_DISABLE_ATTENTION_LINEAR_LAYER_DYNAMIC_MXFP4_QUANT=1
-export VLLM_LOGGING_LEVEL=DEBUG
+export VLLM_LOGGING_LEVEL=INFO
 
 python -m vllm.entrypoints.openai.api_server \
   --model /data/workloads-inference/models/Kimi-K2.6-MXFP4 \
@@ -18,7 +18,7 @@ python -m vllm.entrypoints.openai.api_server \
   --port 8001 \
   --tensor-parallel-size 8 \
   --trust-remote-code \
-  --max-model-len 262144 \
+  --max-model-len 65536 \
   --attention-backend ROCM_AITER_MLA \
   --block-size 1 \
   --gpu-memory-utilization 0.9 \
