@@ -184,6 +184,16 @@ class MultiTurnStrategy:
             if self._target_concurrency is not None and self._target_concurrency > 0
             else len(self._pending_convs)
         )
+        total_conversations = len(self._pending_convs)
+        total_turns = sum(len(turns) for _, turns in self._pending_convs)
+        logger.info(
+            "Multi-turn execute: %d conversations, %d total turns, "
+            "target_concurrency=%s, turn_timeout=%.0fs",
+            total_conversations,
+            total_turns,
+            self._target_concurrency,
+            self._turn_timeout_s,
+        )
         try:
             for _ in range(n_to_start):
                 self._start_conversation()
@@ -214,6 +224,15 @@ class MultiTurnStrategy:
         """Pop the next conversation from the pending queue and issue its first turn."""
         conv_id, turns = self._pending_convs.popleft()
         self._active_iters[conv_id] = (turns, 0)
+        logger.debug(
+            "Starting conversation %s (%d turns) | "
+            "active_convs=%d, pending_convs=%d, turns_in_flight=%d",
+            conv_id,
+            len(turns),
+            len(self._active_iters),
+            len(self._pending_convs),
+            len(self._inflight),
+        )
         self._issue_next_turn(conv_id)
 
     def _issue_next_turn(self, conv_id: str) -> None:
@@ -256,6 +275,17 @@ class MultiTurnStrategy:
             return
 
         state = self._conv_states[conv_id]
+        logger.debug(
+            "Issuing turn %d for conv %s (sample_idx=%d) | "
+            "conv_progress=%d/%s, active_convs=%d, turns_in_flight=%d",
+            turn,
+            conv_id,
+            idx,
+            state.completed_turns,
+            state.expected_client_turns,
+            len(self._active_iters),
+            len(self._inflight),
+        )
 
         data_override: dict[str, Any] | None = None
         current_turn_messages: list[dict[str, Any]] | None = None
@@ -302,6 +332,10 @@ class MultiTurnStrategy:
             if self._pending_convs:
                 self._start_conversation()
             elif not self._active_iters:
+                logger.debug(
+                    "All conversations finished | turns_in_flight=%d",
+                    len(self._inflight),
+                )
                 assert self._all_done is not None
                 self._all_done.set()
         except Exception as exc:
@@ -471,6 +505,21 @@ class MultiTurnStrategy:
             ) or None
         else:
             response_text = output if isinstance(output, str) else None
+
+        conv_state = self._conv_states.get(conv_id)
+        status = "error" if result.error is not None else "ok"
+        logger.debug(
+            "Turn complete for conv %s: status=%s, "
+            "conv_progress=%d/%s | "
+            "active_convs=%d, pending_convs=%d, turns_in_flight=%d",
+            conv_id,
+            status,
+            (conv_state.completed_turns + 1) if conv_state else -1,
+            conv_state.expected_client_turns if conv_state else "?",
+            len(self._active_iters),
+            len(self._pending_convs),
+            len(self._inflight),
+        )
 
         try:
             if result.error is not None:

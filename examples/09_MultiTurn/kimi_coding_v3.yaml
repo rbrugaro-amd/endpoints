@@ -26,7 +26,7 @@ settings:
 
   load_pattern:
     type: multi_turn
-    target_concurrency: 8
+    target_concurrency: 128
 
   client:
     warmup_connections: 0
@@ -37,4 +37,4 @@ endpoint_config:
     - "http://localhost:8001"
   api_type: openai
 
-report_dir: logs/kimi_coding_v3
+report_dir: logs/kimi_coding_v3_bs128

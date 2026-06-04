@@ -25,7 +25,7 @@ bash "$SCRIPT_DIR/scrape_vllm_metrics.sh" "$METRICS_URL" "$REPORT_DIR" before 2>
 echo ""
 
 echo "--- [2/3] Running benchmark ---"
-uv run inference-endpoint benchmark from-config --config "$CONFIG" 2>&1
+uv run inference-endpoint -vv benchmark from-config --config "$CONFIG" 2>&1
 BENCH_EXIT=$?
 echo ""
 echo "--- Benchmark exited with code $BENCH_EXIT ---"
