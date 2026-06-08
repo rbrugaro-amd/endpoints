@@ -1,0 +1,16 @@
+{
+  "config": {
+    "endpoint": [
+      "http://localhost:8001"
+    ],
+    "mode": "perf",
+    "target_qps": null
+  },
+  "results": {
+    "total": 4316,
+    "successful": 4316,
+    "failed": 0,
+    "elapsed_time": 3433.614450418,
+    "qps": 1.256984458308818
+  }
+}

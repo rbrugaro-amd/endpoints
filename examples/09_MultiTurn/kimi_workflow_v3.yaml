@@ -37,4 +37,4 @@ endpoint_config:
     - "http://localhost:8001"
   api_type: openai
 
-report_dir: logs/kimi_workflow_v3
+report_dir: logs/kimi_workflow_v3_pr-314__base-06-02
